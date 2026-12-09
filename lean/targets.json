@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-225936-3201-DesignolleVertesiPokuttaSymmetricBellCrossPolytope",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $N\\ge 3$ be the number of parties and $m\\ge 2$ the number of inputs available to each party. Write $L_N^{(m)}$ for the local polytope of full correlations and $\\Gamma$ for its symmetrising projection defined below.\n\nIs it true for every such $N$ and $m$ that $\\Gamma(L_N^{(m)})$ is affinely equivalent to the $\\lceil m/2\\rceil$-dimensional cross-polytope?",
+          "title": "Designolle–Vértesi–Pokutta conjecture on symmetric Bell cross-polytopes",
+          "value": "The conjecture asks whether the symmetries used for GHZ correlations determine the entire affine geometry of the projected local Bell polytope. A cross-polytope has an explicit vertex and facet description, which would determine all the facet inequalities in that projection."
+        },
+        "zh": {
+          "statement": "设 $N\\ge 3$ 为参与方数，$m\\ge 2$ 为每方的输入数。记 $L_N^{(m)}$ 为全关联的局部多面体，$\\Gamma$ 为下文定义的对称化投影。\n\n对所有这样的 $N$ 和 $m$，$\\Gamma(L_N^{(m)})$ 是否都与 $\\lceil m/2\\rceil$ 维交叉多面体仿射等价？",
+          "title": "Designolle–Vértesi–Pokutta 对称贝尔交叉多面体猜想",
+          "value": "猜想询问 GHZ 关联所用的对称性是否足以确定投影后局部贝尔多面体的仿射几何。交叉多面体的顶点和面有显式描述，因而可给出该投影空间中的全部余维一面不等式。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Sébastien Designolle",
+          "Tamás Vértesi",
+          "Sebastian Pokutta"
+        ],
+        "locator": "Section V, “Symmetrised local polytopes,” p. 4 (PDF page 4), first paragraph after the heading. The authors conjecture that the symmetric polytope is “affinely equivalent to the cross-polytope in dimension ⌈m/2⌉” in general.",
+        "path": "README.md",
+        "prior_credit": "Designolle, Vértesi, and Pokutta formulate the general conjecture in Section V. TrureTuring formalises a counterexample at three parties and 17 inputs in D5.S3.Quantum.Entanglement.SymmetricBellPolytopeNotCrossPolytope.result at revision b253d330cf4d798996da941c53ba792e34f46e40.",
+        "revision": "59acdba421dc80ebf928c7c3715216107179f596",
+        "sha256": "cd4ea95fb57d25a0274302951d163f2f1217e3a43f514dd8f8123a9b51470988"
+      },
+      "state": "preparing",
+      "target_digest": "70d69e93ed0e5626110939229837ba1b0e62a69b04ec1242f3af913ecc5eae1a"
+    }
+  }
 }
