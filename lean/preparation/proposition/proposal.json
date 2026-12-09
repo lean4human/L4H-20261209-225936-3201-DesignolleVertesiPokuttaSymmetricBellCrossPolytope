@@ -1,0 +1,107 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $N\\ge 3$ be the number of parties and $m\\ge 2$ the number of inputs available to each party.",
+      "id": "domain",
+      "lean_fragment": "∀ N m : ℕ, 3 ≤ N → 2 ≤ m →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Index the parties by $1,\\ldots,N$ and the inputs by $0,\\ldots,m-1$. The polytope $L_N^{(m)}$ is the convex hull of the tensors\n$$\nd_{x_1,\\ldots,x_N}=\\prod_{n=1}^N a_n(x_n),\\qquad a_n:\\{0,\\ldots,m-1\\}\\to\\{-1,1\\}.\n$$",
+      "id": "local-polytope",
+      "lean_fragment": "def DesignolleBell.strategySet (N m : ℕ) : Set (DesignolleBell.Tensor N m) :=\n  {v | ∃ a : Fin N → Fin m → ℝ, (∀ n x, a n x = 1 ∨ a n x = -1) ∧\n    ∀ x, v x = ∏ n, a n (x n)}\n\ndef DesignolleBell.localPolytope (N m : ℕ) : Set (DesignolleBell.Tensor N m) :=\n  convexHull ℝ (DesignolleBell.strategySet N m)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "On basis tensors $e_{x_1}\\otimes\\cdots\\otimes e_{x_N}$, the four generators act by swapping the first two factors, cycling all factors one place to the right, shifting the first input by $+1$ and the second by $-1$, and replacing every $e_x$ by $-e_{m-x}$, respectively. The signed wrap convention is $e_{j+m}=-e_j$ for integer $j$.",
+      "id": "signed-generators",
+      "lean_fragment": "noncomputable def DesignolleBell.normIdx (m : ℕ) (v : ℤ) : ℝ × ℕ :=\n  ((-1 : ℝ) ^ (v / (m : ℤ)), (v % (m : ℤ)).toNat)\n\nnoncomputable def DesignolleBell.reduceIdx {m : ℕ} (x : Fin m) (v : ℤ) : ℝ × Fin m :=\n  ((DesignolleBell.normIdx m v).1, ⟨(DesignolleBell.normIdx m v).2, by\n    have hm : (0 : ℤ) < m := by exact_mod_cast Nat.zero_lt_of_lt x.isLt\n    have hlo := Int.emod_nonneg v hm.ne'\n    have hhi := Int.emod_lt_of_pos v hm\n    dsimp [DesignolleBell.normIdx]\n    exact (Int.toNat_lt_of_ne_zero (by omega)).mpr hhi⟩)\n\n/-- The first generator exchanges the first two parties. -/\nnoncomputable def DesignolleBell.gen1 {N m : ℕ} (x : Fin N → Fin m) :\n    ℝ × (Fin N → Fin m) :=\n  (1, fun n => if h : 1 < N then x (Equiv.swap (⟨0, by omega⟩ : Fin N) ⟨1, h⟩ n) else x n)\n\n/-- The second generator cycles the parties by one position. -/\nnoncomputable def DesignolleBell.gen2 {N m : ℕ} (x : Fin N → Fin m) :\n    ℝ × (Fin N → Fin m) :=\n  (1, fun n => x ((finRotate N).symm n))\n\nnoncomputable def DesignolleBell.shiftParty {N m : ℕ} (x : Fin N → Fin m) (n : Fin N) :\n    ℝ × Fin m :=\n  DesignolleBell.reduceIdx (x n) ((x n : ℤ) + if n.val = 0 then 1 else if n.val = 1 then -1 else 0)\n\n/-- The third generator shifts the first and second inputs in opposite directions. -/\nnoncomputable def DesignolleBell.gen3 {N m : ℕ} (x : Fin N → Fin m) :\n    ℝ × (Fin N → Fin m) :=\n  (∏ n, (DesignolleBell.shiftParty x n).1, fun n => (DesignolleBell.shiftParty x n).2)\n\n/-- The fourth generator reflects every input with the sign from the signed basis. -/\nnoncomputable def DesignolleBell.gen4 {N m : ℕ} (x : Fin N → Fin m) :\n    ℝ × (Fin N → Fin m) :=\n  (∏ n, -(DesignolleBell.reduceIdx (x n) ((m : ℤ) - (x n : ℤ))).1,\n    fun n => (DesignolleBell.reduceIdx (x n) ((m : ℤ) - (x n : ℤ))).2)\n\nnoncomputable def DesignolleBell.gen {N m : ℕ} (i : Fin 4) :\n    (Fin N → Fin m) → ℝ × (Fin N → Fin m) :=\n  ![DesignolleBell.gen1, DesignolleBell.gen2, DesignolleBell.gen3, DesignolleBell.gen4] i\n\n/-- Extend a signed permutation of basis tensors linearly. -/\nnoncomputable def DesignolleBell.act {N m : ℕ}\n    (g : (Fin N → Fin m) → ℝ × (Fin N → Fin m)) (p : DesignolleBell.Tensor N m) :\n    DesignolleBell.Tensor N m :=\n  WithLp.toLp 2 (fun y => ∑ x, if (g x).2 = y then (g x).1 * p x else 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The map $\\Gamma$ is the orthogonal projection onto the common fixed subspace of these generators, equivalently the Reynolds average over the group they generate.",
+      "id": "projection",
+      "lean_fragment": "noncomputable def DesignolleBell.symSub (N m : ℕ) : Submodule ℝ (DesignolleBell.Tensor N m) where\n  carrier := {p | ∀ i : Fin 4, DesignolleBell.act (DesignolleBell.gen i) p = p}\n  zero_mem' := fun _ => designolleBell_act_zero _\n  add_mem' := by\n    intro p q hp hq i\n    rw [designolleBell_act_add, hp i, hq i]\n  smul_mem' := by\n    intro c p hp i\n    rw [designolleBell_act_smul, hp i]\n\n/-- Orthogonal projection onto the common fixed subspace, as in Eq. (27). -/\nnoncomputable def DesignolleBell.Gamma (N m : ℕ) :\n    DesignolleBell.Tensor N m →L[ℝ] DesignolleBell.Tensor N m :=\n  (DesignolleBell.symSub N m).starProjection",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $k=\\lceil m/2\\rceil$, the standard cross-polytope is the convex hull of $\\{\\pm e_i:1\\le i\\le k\\}$ in $\\mathbb R^k$.",
+      "id": "cross-polytope",
+      "lean_fragment": "def DesignolleBell.crossPolytope (k : ℕ) : Set (EuclideanSpace ℝ (Fin k)) :=\n  convexHull ℝ\n    (Set.range (fun i : Fin k => EuclideanSpace.single i (1 : ℝ)) ∪\n      Set.range (fun i : Fin k => -EuclideanSpace.single i (1 : ℝ)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Affine equivalence here means that an affine map from the full tensor space to $\\mathbb R^k$ restricts to a bijection between $\\Gamma(L_N^{(m)})$ and this cross-polytope.",
+      "id": "affine-equivalence",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ N m : ℕ, 3 ≤ N → 2 ≤ m →\n    ∃ f : DesignolleBell.Tensor N m →ᵃ[ℝ] EuclideanSpace ℝ (Fin ((m + 1) / 2)),\n      Set.InjOn f (DesignolleBell.Gamma N m '' DesignolleBell.localPolytope N m) ∧\n      f '' (DesignolleBell.Gamma N m '' DesignolleBell.localPolytope N m) =\n        DesignolleBell.crossPolytope ((m + 1) / 2)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-59acdba421dc80ebf928c7c3715216107179f596",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target describes the finite signed generators, their common fixed subspace, and the projected convex hull. It asks for an affine bijection to a cross-polytope of the specified dimension for every admissible pair.",
+      "credit": "Sébastien Designolle, Tamás Vértesi and Sebastian Pokutta propose the conjecture in Section V of arXiv:2310.20677v3. TrureTuring provides the later formal refutation at three parties and seventeen inputs.",
+      "motivation": "The conjecture tests whether the projection from the GHZ symmetry reduction determines a standard affine shape for the entire deterministic full-correlation local polytope.",
+      "statement": "Let $N\\ge 3$ be the number of parties and $m\\ge 2$ the number of inputs available to each party. Write $L_N^{(m)}$ for the local polytope of full correlations and $\\Gamma$ for its symmetrising projection defined below.\n\nIs it true for every such $N$ and $m$ that $\\Gamma(L_N^{(m)})$ is affinely equivalent to the $\\lceil m/2\\rceil$-dimensional cross-polytope?",
+      "title": "Designolle–Vértesi–Pokutta conjecture on symmetric Bell cross-polytopes"
+    },
+    "zh": {
+      "contribution": "Lean 目标定义带符号的四个生成元、公共不动子空间及投影后的确定性全关联凸包，并对每个允许的参与方数和输入数要求一个到指定维数交叉多面体的仿射双射。",
+      "credit": "Sébastien Designolle、Tamás Vértesi 与 Sebastian Pokutta 在 arXiv:2310.20677v3 第 V 节提出猜想。TrureTuring 随后形式化了三方、每方十七个输入的反例。",
+      "motivation": "论文借助 GHZ 关联的对称性降低贝尔不等式计算的维度。这个猜想询问，对称化投影能否把全关联局部多面体化为一种固定的仿射形状。",
+      "statement": "设 $N\\ge 3$ 为参与方数，$m\\ge 2$ 为每方的输入数。记 $L_N^{(m)}$ 为全关联的局部多面体，$\\Gamma$ 为下文定义的对称化投影。\n\n对所有这样的 $N$ 和 $m$，$\\Gamma(L_N^{(m)})$ 是否都与 $\\lceil m/2\\rceil$ 维交叉多面体仿射等价？",
+      "title": "Designolle–Vértesi–Pokutta 对称贝尔交叉多面体猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-225936-3201-DesignolleVertesiPokuttaSymmetricBellCrossPolytope",
+  "review_scope": {
+    "boundary_cases": "The range includes N = 3 and m = 2. Signed indices wrap at both ends. The even-m middle remainder vanishes by Eq. (28).",
+    "correspondence": {
+      "conclusion": "Each allowed pair must admit a real affine map that is injective on the projected local polytope and maps it onto the standard cross-polytope.",
+      "correspondence": "Finite input tuples encode the tensor coordinates. The map starProjection equals the Reynolds average for this finite orthogonal action, and natural division (m + 1) / 2 gives ceiling(m/2).",
+      "definitions": "Equations (1) and (2) give the local hull. Equations (23), (27) and (28) determine the signed action and projection, with the zero-based wrap read in light of Eq. (12) and Eq. (28).",
+      "hypotheses": "The manuscript commits to natural N ≥ 3 and m ≥ 2. All deterministic binary response strategies are permitted, with the same input count per party.",
+      "reviewer": "site-review-rxPO_WHYiiRsCWnzRPZAHPIie0m0M3GYyZ-wBlBPORY",
+      "scope": "The target records the general cross-polytope conjecture in the multipartite range. The manuscript chooses e_m = -e_0 to make Eq. (23) agree with the zero-indexed Eq. (28).",
+      "source_statement": "The first paragraph of Section V, PDF page 4, conjectures that the symmetrised local polytope is affinely equivalent to the cross-polytope of dimension ceiling(m/2) in general."
+    },
+    "dependencies": "The source correspondence uses the archived v3 paper and the frozen Lean definitions. The target imports Mathlib. The distinct proof candidate cites the fixed TrureTuring refutation.",
+    "domains": "The scalars are real, the party and input sets are finite, and deterministic response values are signs. The comparison space is Euclidean of dimension (m + 1) / 2.",
+    "nonvacuity": "There are admissible integer pairs and deterministic strategies, for instance N = 3, m = 2 with all responses positive. Both convex sets in the conclusion are nonempty.",
+    "preparer": "site-publication-59acdba421dc80ebf928c7c3715216107179f596",
+    "reviewer": "site-review-rxPO_WHYiiRsCWnzRPZAHPIie0m0M3GYyZ-wBlBPORY",
+    "source_sha256": "cd4ea95fb57d25a0274302951d163f2f1217e3a43f514dd8f8123a9b51470988",
+    "target_digest": "70d69e93ed0e5626110939229837ba1b0e62a69b04ec1242f3af913ecc5eae1a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Sébastien Designolle",
+      "Tamás Vértesi",
+      "Sebastian Pokutta"
+    ],
+    "locator": "Section V, “Symmetrised local polytopes,” p. 4 (PDF page 4), first paragraph after the heading. The authors conjecture that the symmetric polytope is “affinely equivalent to the cross-polytope in dimension ⌈m/2⌉” in general.",
+    "path": "README.md",
+    "prior_credit": "Designolle, Vértesi, and Pokutta formulate the general conjecture in Section V. TrureTuring formalises a counterexample at three parties and 17 inputs in D5.S3.Quantum.Entanglement.SymmetricBellPolytopeNotCrossPolytope.result at revision b253d330cf4d798996da941c53ba792e34f46e40.",
+    "revision": "59acdba421dc80ebf928c7c3715216107179f596",
+    "sha256": "cd4ea95fb57d25a0274302951d163f2f1217e3a43f514dd8f8123a9b51470988"
+  },
+  "source_digest": "cd4ea95fb57d25a0274302951d163f2f1217e3a43f514dd8f8123a9b51470988",
+  "sources": {
+    "README.md": {
+      "sha256": "cd4ea95fb57d25a0274302951d163f2f1217e3a43f514dd8f8123a9b51470988"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators ComplexConjugate RealInnerProductSpace InnerProductSpace\nopen Set\n\n/-- A full-correlation tensor indexed by one input for each party. -/\nabbrev DesignolleBell.Tensor (N m : ℕ) := EuclideanSpace ℝ (Fin N → Fin m)\n\n/-- The sign and reduced index in the convention `e_(j + m) = -e_j`. -/\nnoncomputable def DesignolleBell.normIdx (m : ℕ) (v : ℤ) : ℝ × ℕ :=\n  ((-1 : ℝ) ^ (v / (m : ℤ)), (v % (m : ℤ)).toNat)\n\nnoncomputable def DesignolleBell.reduceIdx {m : ℕ} (x : Fin m) (v : ℤ) : ℝ × Fin m :=\n  ((DesignolleBell.normIdx m v).1, ⟨(DesignolleBell.normIdx m v).2, by\n    have hm : (0 : ℤ) < m := by exact_mod_cast Nat.zero_lt_of_lt x.isLt\n    have hlo := Int.emod_nonneg v hm.ne'\n    have hhi := Int.emod_lt_of_pos v hm\n    dsimp [DesignolleBell.normIdx]\n    exact (Int.toNat_lt_of_ne_zero (by omega)).mpr hhi⟩)\n\n/-- The first generator exchanges the first two parties. -/\nnoncomputable def DesignolleBell.gen1 {N m : ℕ} (x : Fin N → Fin m) :\n    ℝ × (Fin N → Fin m) :=\n  (1, fun n => if h : 1 < N then x (Equiv.swap (⟨0, by omega⟩ : Fin N) ⟨1, h⟩ n) else x n)\n\n/-- The second generator cycles the parties by one position. -/\nnoncomputable def DesignolleBell.gen2 {N m : ℕ} (x : Fin N → Fin m) :\n    ℝ × (Fin N → Fin m) :=\n  (1, fun n => x ((finRotate N).symm n))\n\nnoncomputable def DesignolleBell.shiftParty {N m : ℕ} (x : Fin N → Fin m) (n : Fin N) :\n    ℝ × Fin m :=\n  DesignolleBell.reduceIdx (x n) ((x n : ℤ) + if n.val = 0 then 1 else if n.val = 1 then -1 else 0)\n\n/-- The third generator shifts the first and second inputs in opposite directions. -/\nnoncomputable def DesignolleBell.gen3 {N m : ℕ} (x : Fin N → Fin m) :\n    ℝ × (Fin N → Fin m) :=\n  (∏ n, (DesignolleBell.shiftParty x n).1, fun n => (DesignolleBell.shiftParty x n).2)\n\n/-- The fourth generator reflects every input with the sign from the signed basis. -/\nnoncomputable def DesignolleBell.gen4 {N m : ℕ} (x : Fin N → Fin m) :\n    ℝ × (Fin N → Fin m) :=\n  (∏ n, -(DesignolleBell.reduceIdx (x n) ((m : ℤ) - (x n : ℤ))).1,\n    fun n => (DesignolleBell.reduceIdx (x n) ((m : ℤ) - (x n : ℤ))).2)\n\nnoncomputable def DesignolleBell.gen {N m : ℕ} (i : Fin 4) :\n    (Fin N → Fin m) → ℝ × (Fin N → Fin m) :=\n  ![DesignolleBell.gen1, DesignolleBell.gen2, DesignolleBell.gen3, DesignolleBell.gen4] i\n\n/-- Extend a signed permutation of basis tensors linearly. -/\nnoncomputable def DesignolleBell.act {N m : ℕ}\n    (g : (Fin N → Fin m) → ℝ × (Fin N → Fin m)) (p : DesignolleBell.Tensor N m) :\n    DesignolleBell.Tensor N m :=\n  WithLp.toLp 2 (fun y => ∑ x, if (g x).2 = y then (g x).1 * p x else 0)\n\nprivate theorem designolleBell_act_add {N m : ℕ}\n    (g : (Fin N → Fin m) → ℝ × (Fin N → Fin m)) (p q : DesignolleBell.Tensor N m) :\n    DesignolleBell.act g (p + q) = DesignolleBell.act g p + DesignolleBell.act g q := by\n  apply PiLp.ext\n  intro y\n  simp only [DesignolleBell.act, PiLp.add_apply, PiLp.toLp_apply]\n  simp_rw [mul_add, ite_add_zero]\n  exact Finset.sum_add_distrib\n\nprivate theorem designolleBell_act_smul {N m : ℕ}\n    (g : (Fin N → Fin m) → ℝ × (Fin N → Fin m)) (c : ℝ) (p : DesignolleBell.Tensor N m) :\n    DesignolleBell.act g (c • p) = c • DesignolleBell.act g p := by\n  apply PiLp.ext\n  intro y\n  simp only [DesignolleBell.act, PiLp.smul_apply, PiLp.toLp_apply, smul_eq_mul]\n  rw [Finset.mul_sum]\n  apply Finset.sum_congr rfl\n  intro x hx\n  split_ifs <;> ring\n\nprivate theorem designolleBell_act_zero {N m : ℕ}\n    (g : (Fin N → Fin m) → ℝ × (Fin N → Fin m)) :\n    DesignolleBell.act g (0 : DesignolleBell.Tensor N m) = 0 := by\n  apply PiLp.ext\n  intro y\n  simp [DesignolleBell.act]\n\n/-- The common fixed subspace of the four generators in arXiv:2310.20677v3, Eq. (23). -/\nnoncomputable def DesignolleBell.symSub (N m : ℕ) : Submodule ℝ (DesignolleBell.Tensor N m) where\n  carrier := {p | ∀ i : Fin 4, DesignolleBell.act (DesignolleBell.gen i) p = p}\n  zero_mem' := fun _ => designolleBell_act_zero _\n  add_mem' := by\n    intro p q hp hq i\n    rw [designolleBell_act_add, hp i, hq i]\n  smul_mem' := by\n    intro c p hp i\n    rw [designolleBell_act_smul, hp i]\n\n/-- Orthogonal projection onto the common fixed subspace, as in Eq. (27). -/\nnoncomputable def DesignolleBell.Gamma (N m : ℕ) :\n    DesignolleBell.Tensor N m →L[ℝ] DesignolleBell.Tensor N m :=\n  (DesignolleBell.symSub N m).starProjection\n\n/-- Full-correlation tensors of deterministic local strategies, as in Eq. (1). -/\ndef DesignolleBell.strategySet (N m : ℕ) : Set (DesignolleBell.Tensor N m) :=\n  {v | ∃ a : Fin N → Fin m → ℝ, (∀ n x, a n x = 1 ∨ a n x = -1) ∧\n    ∀ x, v x = ∏ n, a n (x n)}\n\ndef DesignolleBell.localPolytope (N m : ℕ) : Set (DesignolleBell.Tensor N m) :=\n  convexHull ℝ (DesignolleBell.strategySet N m)\n\ndef DesignolleBell.crossPolytope (k : ℕ) : Set (EuclideanSpace ℝ (Fin k)) :=\n  convexHull ℝ\n    (Set.range (fun i : Fin k => EuclideanSpace.single i (1 : ℝ)) ∪\n      Set.range (fun i : Fin k => -EuclideanSpace.single i (1 : ℝ)))\n\n/-- The affine-equivalence conjecture in arXiv:2310.20677v3, Section V. -/\ndef wishpool_target_prop : Prop :=\n  ∀ N m : ℕ, 3 ≤ N → 2 ≤ m →\n    ∃ f : DesignolleBell.Tensor N m →ᵃ[ℝ] EuclideanSpace ℝ (Fin ((m + 1) / 2)),\n      Set.InjOn f (DesignolleBell.Gamma N m '' DesignolleBell.localPolytope N m) ∧\n      f '' (DesignolleBell.Gamma N m '' DesignolleBell.localPolytope N m) =\n        DesignolleBell.crossPolytope ((m + 1) / 2)\n",
+    "state": "preparing",
+    "target_digest": "70d69e93ed0e5626110939229837ba1b0e62a69b04ec1242f3af913ecc5eae1a"
+  },
+  "target_id": "proposition"
+}
