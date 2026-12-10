@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "N = 3 and m = 2 are both included. The paper treats N = 2 separately in Section III and the paragraph after Eq. (28) notes a bipartite construction omitting g4.",
+      "clause": "domain",
+      "conclusion": "For each admissible pair the target asks for the affine equivalence specified in Section V, with projected polytope and cross-polytope constructed at that pair.",
+      "definitions": "N counts parties and m counts the possible inputs to each party. Fin N and Fin m are finite index types of those cardinalities.",
+      "dependencies": "The reading uses the finite N-party scenario of Section II, the group action of Section IV and the range of the multipartite cases in Section V and Table II.",
+      "hypotheses": "The premises are exactly 3 ≤ N and 2 ≤ m for the multipartite reading selected in the manuscript. They impose no upper bound, parity condition or fixed measurement strategy.",
+      "nonvacuity": "N = 3 and m = 2 satisfy the bounds and give nonempty finite index sets, so the universal assertion includes a concrete instance.",
+      "quantifiers": "The target ranges over every pair of natural numbers N and m satisfying the two lower bounds. The existential affine map is chosen after that pair is fixed.",
+      "scope_and_credit": "The authors formulate the general conjecture in Section V. The manuscript makes the multipartite and at-least-two-input scope explicit, in agreement with the fixed upstream claim.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Finite indexing includes the first and last input. Party labels in the manuscript start at one while the Lean party type uses zero-based labels, with unchanged cardinality and tensor coordinates.",
+      "clause": "local-polytope",
+      "conclusion": "The set projected in the affine-equivalence assertion is the convex hull of deterministic full correlations specified by Eqs. (1) and (2).",
+      "definitions": "An input tuple is a function Fin N → Fin m. Each local response is a sign and the resulting tensor coordinate is their product. The local polytope is the real convex hull of these tensors.",
+      "dependencies": "The definition uses the finite product over parties, the Euclidean coordinate tensor type, and the real convex hull. Equations (1) and (2) supply the mathematical model.",
+      "hypotheses": "Every party has the same finite input count m and each response is either positive one or negative one, as in the binary-output correlation model of Section II.",
+      "nonvacuity": "Taking response +1 at every input of every party gives the all-ones tensor and hence an element of the strategy set and of its convex hull.",
+      "quantifiers": "For each allowed N and m, the strategy set ranges over every independent choice of real signs at every party and input. The product formula is enforced at every input tuple.",
+      "scope_and_credit": "Designolle, Vértesi and Pokutta specify the full-correlation polytope in Section II. The target uses the tensor coordinates of Eq. (1) and the convex hull in Eq. (2).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The upper shift sends e_(m-1) to -e_0 and the lower shift sends e_0 to -e_(m-1). The reflection fixes e_0 and negates the middle basis vector when m is even.",
+      "clause": "signed-generators",
+      "conclusion": "The four Lean actions implement Eq. (23) with signed zero-based wrap, compatible with the total-index quotient and remainder in Eq. (28).",
+      "definitions": "The tuple maps implement the transposition of the first two slots, right rotation, opposite shifts of the first two inputs, and signed reflection of every input. The quotient supplies the signs and the remainder supplies the in-range index.",
+      "dependencies": "Equation (23) gives the signed permutations. The zero-based coordinates and anti-periodic sign follow Eq. (28) and are consistent with the m = 3 matrices in Eq. (12).",
+      "hypotheses": "In the stated range N ≥ 3 there are two distinct initial slots and m ≥ 2 makes the Euclidean remainder modulo m lie between zero and m minus one.",
+      "nonvacuity": "At N = 3 and m = 2 the basis tensor indexed by (1, 0, 0) is sent by the third generator to the basis tensor indexed by (0, 1, 0), with the two wrap signs cancelling.",
+      "quantifiers": "The four operations are given on every standard basis tensor and extended linearly to the full real tensor space. The wrap law applies to each integer index.",
+      "scope_and_credit": "Equation (23) belongs to the paper. Its following sentence prints e_m = -e_1. The formalisation follows Eq. (28) and the worked example, using e_m = -e_0.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equation (28) forces the middle remainder coordinate to vanish for even m. The fixed-subspace definition incorporates this reflected sign, including m = 2.",
+      "clause": "projection",
+      "conclusion": "The image Gamma N m applied to the local polytope is the projected set in Section V. The target uses the usual Euclidean inner product on the full tensor coordinates.",
+      "definitions": "The fixed subspace is a real submodule and Gamma is its starProjection. A group element is a product of signed orthogonal basis permutations, so the finite group average is the orthogonal projection onto this fixed subspace.",
+      "dependencies": "Equations (27) and (28) describe the Reynolds average and invariant coordinates. Finiteness and orthogonality identify the average with the Euclidean starProjection.",
+      "hypotheses": "The generators act by signed permutations of a finite orthonormal tensor basis. Their generated group of linear actions is finite, giving the Reynolds operator in Eq. (27).",
+      "nonvacuity": "The zero tensor is fixed by each linear generator. The image of the nonempty local polytope under the projection is nonempty for each admissible pair.",
+      "quantifiers": "An element lies in the fixed subspace exactly when each of the four generators fixes it. For every allowed N and m the resulting linear projection acts on the entire tensor space.",
+      "scope_and_credit": "Section IV defines the Reynolds operator and Section V poses a question about its image of the local polytope. The formal target takes that same image.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At m = 2 the cross-polytope is the interval between the two signed unit vectors. Odd m rounds upward and even m halves exactly.",
+      "clause": "cross-polytope",
+      "conclusion": "The codomain comparison set is precisely the standard cross-polytope of the dimension specified in the first paragraph of Section V.",
+      "definitions": "The standard real cross-polytope is the convex hull of the union of the ranges of the positive and negative standard Euclidean basis vectors.",
+      "dependencies": "This clause uses the paper’s dimension in Eq. (28) and Section V, along with the standard signed-basis convex-hull description of a cross-polytope.",
+      "hypotheses": "The input bound m ≥ 2 makes the chosen dimension positive. For natural m, (m + 1) / 2 with integer division equals the ceiling of m divided by two.",
+      "nonvacuity": "Since k is positive for every admissible m there is at least one signed basis vector and the cross-polytope is nonempty.",
+      "quantifiers": "For the dimension k determined by m the generating set contains both signed unit vectors for every coordinate index in Fin k.",
+      "scope_and_credit": "The dimension assignment belongs to the paper. The explicit signed-basis convex hull specifies its standard comparison polytope in Lean.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The map condition is imposed even for the smallest allowed input count, when the comparison polytope is one-dimensional. No injectivity on the full ambient tensor space is required.",
+      "clause": "affine-equivalence",
+      "conclusion": "The target states the positive universal affine-equivalence conjecture. A single admissible counterexample suffices for its negation, which is the direction of the fixed upstream result.",
+      "definitions": "An affine map of real vector spaces with Set.InjOn on the projected polytope and image equal to the cross-polytope restricts to the stated affine bijection. An affine map on the affine hull extends to this finite-dimensional ambient space.",
+      "dependencies": "This clause combines the full-correlation hull of Eqs. (1) and (2), the projection of Eqs. (23) and (27) and the dimension from Eq. (28).",
+      "hypotheses": "The local and comparison polytopes, the four signed generators and the range N ≥ 3 and m ≥ 2 are the previously specified ones. The conjecture requires every pair in this range.",
+      "nonvacuity": "Both polytopes are nonempty, so the image equality and injectivity express a genuine geometric constraint. The admissible instance (3, 17) is the one used upstream.",
+      "quantifiers": "The assertion requires an existential affine map for every admissible pair N and m. Its injectivity is quantified on points of the projected local polytope.",
+      "scope_and_credit": "The first paragraph of Section V supplies the positive conjecture and its authorship. TrureTuring supplies the later fixed negation. The separately proposed extreme-point classification and facet lift have distinct scopes.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "d05a23d8b91f2840412bbdc316564c374046199e376dbfb78054d1a295e9d90a",
+  "repository": "lean4human/L4H-20261209-225936-3201-DesignolleVertesiPokuttaSymmetricBellCrossPolytope",
+  "reviewer_operation": "site-review-rxPO_WHYiiRsCWnzRPZAHPIie0m0M3GYyZ-wBlBPORY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen English manuscript states the admissible pair, deterministic full-correlation hull, four signed generators, Reynolds projection, standard cross-polytope and affine bijection. The Chinese content in the publication response states the same conditions. Together the clauses account for Eqs. (1)–(2), signed zero-based Eq. (23) as read with Eqs. (12) and (28), Eq. (27) and the full conjectural assertion in the opening paragraph of Section V of arXiv:2310.20677v3. The authors’ subsequent comments about general extreme points and lifting facets are separate questions in that paragraph. The later TrureTuring result is credited as a refutation of the positive registered target.",
+  "source_digest": "cd4ea95fb57d25a0274302951d163f2f1217e3a43f514dd8f8123a9b51470988",
+  "target_id": "proposition"
+}

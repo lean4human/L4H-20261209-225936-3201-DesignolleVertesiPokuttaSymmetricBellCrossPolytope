@@ -24,6 +24,30 @@
           "value": "猜想询问 GHZ 关联所用的对称性是否足以确定投影后局部贝尔多面体的仿射几何。交叉多面体的顶点和面有显式描述，因而可给出该投影空间中的全部余维一面不等式。"
         }
       },
+      "review": {
+        "boundary_cases": "The range includes N = 3 and m = 2. Signed indices wrap at both ends. The even-m middle remainder vanishes by Eq. (28).",
+        "correspondence": {
+          "conclusion": "Each allowed pair must admit a real affine map that is injective on the projected local polytope and maps it onto the standard cross-polytope.",
+          "correspondence": "Finite input tuples encode the tensor coordinates. The map starProjection equals the Reynolds average for this finite orthogonal action, and natural division (m + 1) / 2 gives ceiling(m/2).",
+          "definitions": "Equations (1) and (2) give the local hull. Equations (23), (27) and (28) determine the signed action and projection, with the zero-based wrap read in light of Eq. (12) and Eq. (28).",
+          "hypotheses": "The manuscript commits to natural N ≥ 3 and m ≥ 2. All deterministic binary response strategies are permitted, with the same input count per party.",
+          "reviewer": "site-review-rxPO_WHYiiRsCWnzRPZAHPIie0m0M3GYyZ-wBlBPORY",
+          "scope": "The target records the general cross-polytope conjecture in the multipartite range. The manuscript chooses e_m = -e_0 to make Eq. (23) agree with the zero-indexed Eq. (28).",
+          "source_statement": "The first paragraph of Section V, PDF page 4, conjectures that the symmetrised local polytope is affinely equivalent to the cross-polytope of dimension ceiling(m/2) in general."
+        },
+        "dependencies": "The source correspondence uses the archived v3 paper and the frozen Lean definitions. The target imports Mathlib. The distinct proof candidate cites the fixed TrureTuring refutation.",
+        "domains": "The scalars are real, the party and input sets are finite, and deterministic response values are signs. The comparison space is Euclidean of dimension (m + 1) / 2.",
+        "evidence": {
+          "audit_sha256": "e034942de88386b950dd2cb9fdc8cbd512043c7d85f57f46effef8ba501f0221",
+          "owner_pull_request": 1,
+          "proposal_sha256": "d05a23d8b91f2840412bbdc316564c374046199e376dbfb78054d1a295e9d90a"
+        },
+        "nonvacuity": "There are admissible integer pairs and deterministic strategies, for instance N = 3, m = 2 with all responses positive. Both convex sets in the conclusion are nonempty.",
+        "preparer": "site-publication-59acdba421dc80ebf928c7c3715216107179f596",
+        "reviewer": "site-review-rxPO_WHYiiRsCWnzRPZAHPIie0m0M3GYyZ-wBlBPORY",
+        "source_sha256": "cd4ea95fb57d25a0274302951d163f2f1217e3a43f514dd8f8123a9b51470988",
+        "target_digest": "70d69e93ed0e5626110939229837ba1b0e62a69b04ec1242f3af913ecc5eae1a"
+      },
       "source": {
         "authors": [
           "Sébastien Designolle",
@@ -36,7 +60,7 @@
         "revision": "59acdba421dc80ebf928c7c3715216107179f596",
         "sha256": "cd4ea95fb57d25a0274302951d163f2f1217e3a43f514dd8f8123a9b51470988"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "70d69e93ed0e5626110939229837ba1b0e62a69b04ec1242f3af913ecc5eae1a"
     }
   }
